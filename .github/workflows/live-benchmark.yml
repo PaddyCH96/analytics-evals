@@ -1,0 +1,48 @@
+name: Live retail benchmark
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled]
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.label.name == 'live-benchmark' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      MODEL: qwen2.5-coder:1.5b
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements-demo.txt
+      - name: Start Ollama and fetch the public model
+        run: |
+          docker run -d --name ollama -p 127.0.0.1:11434:11434 ollama/ollama
+          if ! curl --retry 30 --retry-all-errors --retry-delay 2 --max-time 5 -fsS http://127.0.0.1:11434/api/version; then
+            docker logs ollama
+            exit 1
+          fi
+          docker exec ollama ollama pull "$MODEL"
+      - name: Run the paired benchmark
+        run: |
+          curl -fsS http://127.0.0.1:11434/api/version > ollama-version.json
+          curl -fsS http://127.0.0.1:11434/api/tags > ollama-models.json
+          python -m demo --model "$MODEL" --repeats 3 --output live-report.md --json live-runs.json
+          tee -a "$GITHUB_STEP_SUMMARY" < live-report.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: live-retail-benchmark
+          path: |
+            live-report.md
+            live-runs.json
+            ollama-version.json
+            ollama-models.json

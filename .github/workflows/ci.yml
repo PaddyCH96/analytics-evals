@@ -1,0 +1,27 @@
+name: Evaluation checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install -r requirements-test.txt
+      - run: python skills/compare-query-results/templates/test_compare_results.py
+      - run: python skills/run-agent-eval/templates/test_pass_at_k.py
+      - run: python skills/review-sql-safety/templates/test_read_only.py
+      - run: python -m unittest discover -s demo
+      - run: python -m demo --output demo-report.md
