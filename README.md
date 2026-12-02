@@ -37,6 +37,8 @@ Analytics agents are now easy to stand up and nearly impossible to trust. Three 
 
 ## What it looks like
 
+The sample below illustrates the format of a context audit.
+
 ```
 Context ablation - 180 cases x 3 reps, claude-sonnet-5, paired, BH-corrected, 95% CI
 
@@ -79,6 +81,12 @@ python -m demo --model qwen2.5-coder:1.5b --repeats 3 --output live-report.md --
 The report separates SQL accuracy and coverage from clarification behavior. JSON
 includes per-run agent replies and verdicts. The [Live retail benchmark workflow](.github/workflows/live-benchmark.yml)
 also publishes a run summary and downloadable results.
+
+In the [published benchmark](demo/live-report.md), Qwen2.5-Coder 1.5B answered
+correctly on 12 of 27 SQL attempts with metric rules and 8 of 27 without them.
+Only two of nine SQL questions passed on all three seeds in either condition,
+and the model never asked a targeted clarification on the ambiguous case. This
+small benchmark provides a concrete example of what the evaluator surfaces.
 
 ## Getting started
 
