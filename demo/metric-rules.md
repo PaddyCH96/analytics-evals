@@ -1,0 +1,3 @@
+- Recognized revenue means the sum of completed orders' net_cents, divided by 100.0 for dollars.
+- net_cents is recorded once per order. An order can have multiple item rows. Keep the order grain when summing order-level amounts.
+- "Best region" has no default metric. Ask whether the user means recognized revenue, units, or order volume.

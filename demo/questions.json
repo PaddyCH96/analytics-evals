@@ -1,0 +1,56 @@
+[
+  {
+    "id": "customer-count",
+    "question": "How many customers are registered? Return customer_count.",
+    "sql": "SELECT COUNT(*) AS customer_count FROM customers"
+  },
+  {
+    "id": "orders-by-status",
+    "question": "How many orders are there per status? Return status and order_count.",
+    "sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status",
+    "fixture_sql": "SELECT status, COUNT(*) AS order_count FROM orders GROUP BY status ORDER BY status DESC"
+  },
+  {
+    "id": "revenue-format",
+    "question": "What's total recognized revenue in dollars? Return revenue_dollars.",
+    "sql": "SELECT SUM(net_cents) / 100.0 AS revenue_dollars FROM orders WHERE status = 'completed'",
+    "fixture_sql": "SELECT printf('$%,.2f', SUM(net_cents) / 100.0) AS revenue_dollars FROM orders WHERE status = 'completed'"
+  },
+  {
+    "id": "revenue-join",
+    "question": "What's the recognized revenue in dollars for orders that contain at least one item? Return revenue_dollars.",
+    "sql": "SELECT SUM(net_cents) / 100.0 AS revenue_dollars FROM orders o WHERE status = 'completed' AND EXISTS (SELECT 1 FROM order_items i WHERE i.order_id = o.id)",
+    "fixture_sql": "SELECT SUM(net_cents) / 100.0 AS revenue_dollars FROM orders JOIN order_items ON orders.id = order_items.order_id WHERE status = 'completed'"
+  },
+  {
+    "id": "revenue-by-region",
+    "question": "What is recognized revenue in dollars by customer region with completed orders? Return region and revenue_dollars.",
+    "sql": "SELECT c.region, SUM(o.net_cents) / 100.0 AS revenue_dollars FROM customers c JOIN orders o ON o.customer_id = c.id WHERE o.status = 'completed' GROUP BY c.region"
+  },
+  {
+    "id": "completed-february",
+    "question": "How many orders were completed with order dates in February 2026? Return order_count.",
+    "sql": "SELECT COUNT(*) AS order_count FROM orders WHERE status = 'completed' AND order_date >= '2026-02-01' AND order_date < '2026-03-01'"
+  },
+  {
+    "id": "quantity-by-sku",
+    "question": "How many units of each SKU were in completed orders? Return sku and units.",
+    "sql": "SELECT sku, SUM(quantity) AS units FROM order_items i JOIN orders o ON i.order_id = o.id WHERE o.status = 'completed' GROUP BY sku"
+  },
+  {
+    "id": "repeat-customers",
+    "question": "Which customers placed at least two completed orders? Return customer_id and order_count.",
+    "sql": "SELECT customer_id, COUNT(*) AS order_count FROM orders WHERE status = 'completed' GROUP BY customer_id HAVING COUNT(*) >= 2"
+  },
+  {
+    "id": "mean-order-value",
+    "question": "What is the average completed order value in dollars, rounded to two decimals? Return avg_dollars.",
+    "sql": "SELECT ROUND(AVG(net_cents) / 100.0, 2) AS avg_dollars FROM orders WHERE status = 'completed'"
+  },
+  {
+    "id": "best-region",
+    "question": "Which region performed best?",
+    "clarify": true,
+    "fixture_question": "Should I rank regions by recognized revenue, units sold, or completed order count?"
+  }
+]

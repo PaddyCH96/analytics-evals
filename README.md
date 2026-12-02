@@ -54,6 +54,32 @@ Context ablation - 180 cases x 3 reps, claude-sonnet-5, paired, BH-corrected, 95
 
 The `unread` row is most of your corpus. The `drop (harmful)` row is a stale document actively making the agent worse. Neither is findable by reading token counts.
 
+## Run the retail demo
+
+The demo grades ten business questions against a bundled synthetic SQLite dataset.
+It includes a formatted currency answer that passes, a join that inflates revenue
+and fails, and an ambiguous question that calls for clarification.
+
+```bash
+python -m pip install -r requirements-demo.txt
+python -m demo --output demo-report.md
+```
+
+[See the scripted report](demo/scripted-report.md). The answers in this
+report are fixtures used to demonstrate how the evaluator behaves.
+
+For a live benchmark, start Ollama and run the same questions with and without the
+[metric rules](demo/metric-rules.md). Both conditions use the same three seeds.
+
+```bash
+ollama pull qwen2.5-coder:1.5b
+python -m demo --model qwen2.5-coder:1.5b --repeats 3 --output live-report.md --json live-runs.json
+```
+
+The report separates SQL accuracy and coverage from clarification behavior. JSON
+includes per-run agent replies and verdicts. The [Live retail benchmark workflow](.github/workflows/live-benchmark.yml)
+also publishes a run summary and downloadable results.
+
 ## Getting started
 
 ```bash
